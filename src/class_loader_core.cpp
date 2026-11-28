@@ -237,12 +237,7 @@ void destroyMetaObjectsForLibrary(
     if (meta_obj->getAssociatedLibraryPath() == library_path && meta_obj->isOwnedBy(loader)) {
       meta_obj->removeOwningClassLoader(loader);
       if (!meta_obj->isOwnedByAnybody()) {
-        FactoryMap::iterator factory_itr_copy = factory_itr;
-        factory_itr++;
-        // TODO(mikaelarguedas) fix this when branching out for melodic
-        // Note: map::erase does not return iterator like vector::erase does.
-        // Hence the ugliness of this code and a need for copy. Should be fixed in next C++ revision
-        factories.erase(factory_itr_copy);
+        factory_itr = factories.erase(factory_itr);
 
         // Insert into graveyard
         // We remove the metaobject from its factory map, but we don't destroy it...instead it
