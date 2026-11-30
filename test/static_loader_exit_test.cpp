@@ -53,7 +53,7 @@ const std::string & library()
 }
 
 class_loader::MultiLibraryClassLoader g_multi_loader(false);
-// Lazy: nothing is loaded until the first createSharedInstance().
+// Lazy, so constructing it does not load the library (and create the globals) before main().
 class_loader::ClassLoader g_loader(library(), true);
 }  // namespace
 
@@ -66,7 +66,10 @@ TEST(StaticLoaderExitTest, staticLoadersUnloadAtStaticDestruction) {
     EXPECT_EQ("Bark", multi_instance->saySomething());
   }
 
-  auto instance = g_loader.createInstance<Base>("Cat");
-  ASSERT_NE(nullptr, instance);
-  EXPECT_EQ("Meow", instance->saySomething());
+  // Loaded explicitly and without creating an instance, so the library stays loaded until
+  // ~ClassLoader unloads it at exit. Releasing the last instance of a lazy loader would unload it
+  // right away, inside main().
+  g_loader.loadLibrary();
+  EXPECT_TRUE(g_loader.isLibraryLoaded());
+  EXPECT_TRUE(g_loader.isClassAvailable<Base>("Cat"));
 }
