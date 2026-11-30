@@ -52,9 +52,6 @@ MultiLibraryClassLoader::MultiLibraryClassLoader(bool enable_ondemand_loadunload
 : impl_(std::make_unique<MultiLibraryClassLoaderImpl>())
 {
   impl_->enable_ondemand_loadunload_ = enable_ondemand_loadunload;
-  // Unloading logs through console_bridge, so its output handler (a function-local static in
-  // console_bridge) has to be constructed before, and so destroyed after, a static loader.
-  console_bridge::getLogLevel();
 }
 
 MultiLibraryClassLoader::~MultiLibraryClassLoader()
@@ -124,8 +121,12 @@ MultiLibraryClassLoader::getSharedClassLoader(const ClassLoader * loader) const
 
 void MultiLibraryClassLoader::shutdownAllClassLoaders()
 {
-  for (auto & library_path : getRegisteredLibraries()) {
-    unloadLibrary(library_path);
+  for (const auto & [library_path, loader] : impl_->active_class_loaders_) {
+    // Each managed instance holds a reference to its loader, which unloads the library when the
+    // last one is destroyed. Unloading while they exist would only warn that they still do.
+    if (loader != nullptr && loader.use_count() == 1) {
+      unloadLibrary(library_path);
+    }
   }
 }
 

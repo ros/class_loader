@@ -37,6 +37,8 @@
 #include <string>
 #include <vector>
 
+#include "console_bridge/console.h"
+
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -148,6 +150,32 @@ void hasANonPurePluginLibraryBeenOpened(bool hasIt)
 {
   hasANonPurePluginLibraryBeenOpenedReference() = hasIt;
 }
+
+namespace
+{
+// Constructs the global data above, and console_bridge's output handler (a function-local static
+// that unloading logs through), when this library is loaded. They are then constructed before,
+// and so destroyed after, any static object of a program using class_loader. A ClassLoader can
+// unload its library during static destruction, for example when it is owned by a static
+// MultiLibraryClassLoader or kept alive by an instance held in a static variable.
+struct GlobalDataInitializer
+{
+  GlobalDataInitializer()
+  {
+    (void)getLoadedLibraryVectorMutex();  // Also constructs getLoaderMutex().
+    (void)getPluginBaseToFactoryMapMapMutex();
+    (void)getGlobalPluginBaseToFactoryMapMap();
+    (void)getMetaObjectGraveyard();
+    (void)getLoadedLibraryVector();
+    (void)getCurrentlyLoadingLibraryNameReference();
+    (void)getCurrentlyActiveClassLoaderReference();
+    (void)hasANonPurePluginLibraryBeenOpenedReference();
+    (void)console_bridge::getLogLevel();
+  }
+};
+
+const GlobalDataInitializer global_data_initializer;
+}  // namespace
 
 
 // MetaObject search/insert/removal/query

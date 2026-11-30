@@ -133,7 +133,9 @@ ament_add_gtest(${PROJECT_NAME}_multi_library_exit_test multi_library_exit_test.
 if(TARGET ${PROJECT_NAME}_multi_library_exit_test)
   target_include_directories(${PROJECT_NAME}_multi_library_exit_test PUBLIC "../include")
   target_link_libraries(${PROJECT_NAME}_multi_library_exit_test ${PROJECT_NAME})
-  add_dependencies(${PROJECT_NAME}_multi_library_exit_test ${PROJECT_NAME}_TestPlugins1)
+  add_dependencies(${PROJECT_NAME}_multi_library_exit_test
+    ${PROJECT_NAME}_TestPlugins1
+    ${PROJECT_NAME}_TestPlugins2)
 endif()
 
 ament_add_gtest(${PROJECT_NAME}_shared_library_test shared_library_test.cpp
