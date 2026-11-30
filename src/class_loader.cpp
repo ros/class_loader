@@ -86,17 +86,25 @@ ClassLoader::~ClassLoader()
   if (plugin_ref_count_ > 0) {
     // Managed instances outlive this loader. Open another handle to the library for them, so it
     // stays loaded until the last of them is deleted (see makeDeleter()), even once nothing else
-    // uses it.
+    // uses it. If that fails, pin the library instead, so it is never unloaded.
+    std::string error = "library not loaded";
     try {
-      deleter_context_->library = std::make_shared<impl::SharedLibrary>(getLibraryPath());
-      deleter_context_->orphaned_instances = static_cast<std::size_t>(plugin_ref_count_);
+      deleter_context_->library = class_loader::impl::openLoadedLibraryAgain(getLibraryPath());
     } catch (const std::exception & e) {
+      error = e.what();
+    }
+    if (deleter_context_->library) {
+      deleter_context_->orphaned_instances = static_cast<std::size_t>(plugin_ref_count_);
+    } else {
       CONSOLE_BRIDGE_logError(
         "class_loader.ClassLoader: Destroying ClassLoader for %s while objects created by it "
-        "exist, and could not keep the library loaded for them (%s). The library will stay "
-        "loaded.", getLibraryPath().c_str(), e.what());
-      deleter_context_->loader = nullptr;
-      return;
+        "exist, and could not open the library again for them (%s). Pinning it instead, so it "
+        "will stay loaded.", getLibraryPath().c_str(), error.c_str());
+      try {
+        class_loader::impl::pinLibrary(getLibraryPath());
+      } catch (...) {
+        // pinLibrary() logs if it fails to pin; an exception here can only be from allocation.
+      }
     }
   }
 
@@ -105,9 +113,12 @@ ClassLoader::~ClassLoader()
   // later ClassLoader at the same address would appear to own them.
   try {
     class_loader::impl::unloadLibrary(getLibraryPath(), this);
-  } catch (const class_loader::LibraryUnloadException & e) {
+  } catch (const std::exception & e) {
     CONSOLE_BRIDGE_logError(
       "class_loader.ClassLoader: Could not unload %s: %s", getLibraryPath().c_str(), e.what());
+  } catch (...) {
+    CONSOLE_BRIDGE_logError(
+      "class_loader.ClassLoader: Could not unload %s", getLibraryPath().c_str());
   }
   load_ref_count_ = 0;
   deleter_context_->loader = nullptr;

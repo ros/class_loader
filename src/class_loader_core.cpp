@@ -332,6 +332,8 @@ bool isLibraryLoaded(const std::string & library_path, const ClassLoader * loade
 
 std::vector<std::string> getAllLibrariesUsedByClassLoader(const ClassLoader * loader)
 {
+  // Hold the lock while reading the metaobjects too: other threads destroy them under it.
+  std::lock_guard<std::recursive_mutex> lock(getPluginBaseToFactoryMapMapMutex());
   MetaObjectVector all_loader_meta_objs = allMetaObjectsForClassLoader(loader);
   std::vector<std::string> all_libs;
   for (auto & meta_obj : all_loader_meta_objs) {
@@ -517,6 +519,23 @@ void pinLibrary(const std::string & library_path)
       "class_loader.impl: Could not pin library %s; unloading it while unmanaged instances "
       "exist will crash.", path.c_str());
   }
+}
+
+std::shared_ptr<SharedLibrary> openLoadedLibraryAgain(const std::string & library_path)
+{
+  std::lock_guard<std::recursive_mutex> loader_lock(getLoaderMutex());
+  std::lock_guard<std::recursive_mutex> llv_lock(getLoadedLibraryVectorMutex());
+  LibraryVector::iterator itr = findLoadedLibrary(library_path);
+  if (itr == getLoadedLibraryVector().end()) {
+    return nullptr;
+  }
+  return std::make_shared<SharedLibrary>(itr->second->get_library_path());
+}
+
+void closeLibraryHandle(std::shared_ptr<SharedLibrary> & handle)
+{
+  std::lock_guard<std::recursive_mutex> loader_lock(getLoaderMutex());
+  handle.reset();
 }
 
 void unloadLibrary(const std::string & library_path, ClassLoader * loader)

@@ -282,7 +282,7 @@ private:
                // loaded. The last instance closes it.
                delete p;
                if (context->orphaned_instances > 0 && --context->orphaned_instances == 0) {
-                 context->library.reset();
+                 impl::closeLibraryHandle(context->library);
                }
              }
            };
