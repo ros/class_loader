@@ -29,6 +29,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <memory>
 #include <string>
 
 #include "class_loader/class_loader.hpp"
@@ -36,14 +37,28 @@
 
 #include "gtest/gtest.h"
 
-// Regression test: unloadLibrary()'s static mutexes must outlive the static loader vector.
-// Keep this a separate executable: the MultiLibraryClassLoader has to be the first user of
-// class_loader, and the loader it creates is destroyed during static destruction.
+#include "./base.hpp"
 
-TEST(ClassLoaderExitTest, loaderKeptAliveUntilStaticDestruction) {
-  // Never destroyed on purpose, so the loader outlives main().
-  static auto * loader = new class_loader::MultiLibraryClassLoader(false);
-  const std::string library = class_loader::systemLibraryFormat("class_loader_TestPlugins1");
-  loader->loadLibrary(library);
-  EXPECT_TRUE(loader->isLibraryAvailable(library));
+// Regression test: a ClassLoader destroyed during static destruction unloads its library, so
+// class_loader's own static state must still exist then. Keep this a separate executable: the
+// objects below have to be created before anything else in the process uses class_loader.
+
+// Constructed before main(), so destroyed after anything class_loader creates in main().
+std::shared_ptr<Base> g_dog;
+
+TEST(ClassLoaderExitTest, loaderAndInstanceDestroyedAtExit) {
+  // The two cases use different libraries: at exit, a library's own static objects unregister
+  // its classes, after which unloading it from one loader would close it under the other.
+
+  // A static loader, whose ClassLoader is destroyed (and unloads the library) at exit.
+  static class_loader::MultiLibraryClassLoader static_loader(false);
+  static_loader.loadLibrary(class_loader::systemLibraryFormat("class_loader_TestPlugins2"));
+
+  // An instance that keeps its ClassLoader alive until g_dog is destroyed at exit.
+  {
+    class_loader::MultiLibraryClassLoader loader(false);
+    loader.loadLibrary(class_loader::systemLibraryFormat("class_loader_TestPlugins1"));
+    g_dog = loader.createInstance<Base>("Dog");
+  }
+  EXPECT_EQ("Bark", g_dog->saySomething());
 }
