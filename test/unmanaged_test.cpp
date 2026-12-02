@@ -39,7 +39,9 @@
 #include "./base.hpp"
 
 // createUnmanagedInstance() disables on-demand unloading for the whole process, so these tests
-// run in their own executable.
+// run in their own executable. The function is deprecated, and these tests cover it until it is
+// removed.
+CLASS_LOADER_SUPPRESS_DEPRECATION_BEGIN
 
 const std::string LIBRARY_1 = class_loader::systemLibraryFormat("class_loader_TestPlugins1");  // NOLINT
 const std::string LIBRARY_2 = class_loader::systemLibraryFormat("class_loader_TestPlugins2");  // NOLINT
@@ -115,3 +117,5 @@ int main(int argc, char ** argv)
   testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }
+
+CLASS_LOADER_SUPPRESS_DEPRECATION_END

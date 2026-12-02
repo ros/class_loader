@@ -213,17 +213,22 @@ public:
    * @param args - arguments for the constructor of the derived class (types defined
    * by InterfaceTraits of the Base class)
    * @return An unmanaged Base* to newly created plugin
+   * @deprecated Use createUniqueInstance() or createInstance().
    */
   template<class Base, class ... Args>
   requires InterfaceConstructible<Base, Args...>
-  [[nodiscard]] Base * createUnmanagedInstance(const std::string & class_name, Args &&... args)
+  [[nodiscard]] [[deprecated(CLASS_LOADER_UNMANAGED_DEPRECATION)]]
+  Base * createUnmanagedInstance(const std::string & class_name, Args &&... args)
   {
     ClassLoader * loader = getClassLoaderForClass<Base>(class_name);
     if (nullptr == loader) {
       throw class_loader::CreateClassException(
               "MultiLibraryClassLoader: Could not create class of type " + class_name);
     }
+    // These overloads are deprecated themselves, don't warn about forwarding to ClassLoader's.
+    CLASS_LOADER_SUPPRESS_DEPRECATION_BEGIN
     return loader->createUnmanagedInstance<Base>(class_name, std::forward<Args>(args)...);
+    CLASS_LOADER_SUPPRESS_DEPRECATION_END
   }
 
   /**
@@ -239,7 +244,8 @@ public:
    */
   template<class Base, class ... Args>
   requires InterfaceConstructible<Base, Args...>
-  [[nodiscard]] Base * createUnmanagedInstance(
+  [[nodiscard]] [[deprecated(CLASS_LOADER_UNMANAGED_DEPRECATION)]]
+  Base * createUnmanagedInstance(
     const std::string & class_name, const std::string & library_path,
     Args &&... args)
   {
@@ -250,7 +256,10 @@ public:
               "bound to library " + library_path +
               " Ensure you called MultiLibraryClassLoader::loadLibrary()");
     }
+    // These overloads are deprecated themselves, don't warn about forwarding to ClassLoader's.
+    CLASS_LOADER_SUPPRESS_DEPRECATION_BEGIN
     return loader->createUnmanagedInstance<Base>(class_name, std::forward<Args>(args)...);
+    CLASS_LOADER_SUPPRESS_DEPRECATION_END
   }
 
   /**
