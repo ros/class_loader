@@ -341,12 +341,16 @@ Base * createInstance(const std::string & derived_class_name, ClassLoader * load
     CONSOLE_BRIDGE_logError(
       "class_loader.impl: No metaobject exists for class type %s.", derived_class_name.c_str());
   }
+  // Check ownership under the lock (other threads change it), but construct outside it.
+  const bool owned_by_loader = factory != nullptr && factory->isOwnedBy(loader);
+  const bool owned_by_nobody = factory != nullptr && !owned_by_loader &&
+    factory->isOwnedBy(nullptr);
   getPluginBaseToFactoryMapMapMutex().unlock();
 
   Base * obj = nullptr;
-  if (factory != nullptr && factory->isOwnedBy(loader)) {
+  if (owned_by_loader) {
     obj = factory->create(std::forward<Args>(args)...);
-  } else if (factory && factory->isOwnedBy(nullptr)) {
+  } else if (owned_by_nobody) {
     CONSOLE_BRIDGE_logDebug(
       "%s",
       "class_loader.impl: ALERT!!! "
@@ -466,6 +470,27 @@ void unloadLibrary(const std::string & library_path, ClassLoader * loader);
  */
 CLASS_LOADER_PUBLIC
 void pinLibrary(const std::string & library_path);
+
+/**
+ * @brief Opens another handle to an already loaded library, which keeps it loaded until closed
+ *
+ * The library is opened by the path the dynamic linker resolved when it was first loaded, so the
+ * new handle refers to the same library even if the original path would now resolve differently.
+ *
+ * @param library_path - The name of the (already loaded) library
+ * @return The new handle, or nullptr if the library is not loaded
+ * @throws std::runtime_error if the library could not be opened again
+ */
+CLASS_LOADER_PUBLIC
+std::shared_ptr<SharedLibrary> openLoadedLibraryAgain(const std::string & library_path);
+
+/**
+ * @brief Closes a handle from openLoadedLibraryAgain() without overlapping other loads or unloads
+ *
+ * @param handle - The handle to close; reset to nullptr
+ */
+CLASS_LOADER_PUBLIC
+void closeLibraryHandle(std::shared_ptr<SharedLibrary> & handle);
 
 }  // namespace impl
 }  // namespace class_loader
