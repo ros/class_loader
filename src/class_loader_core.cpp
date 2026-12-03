@@ -134,6 +134,30 @@ void hasANonPurePluginLibraryBeenOpened(bool hasIt)
   hasANonPurePluginLibraryBeenOpenedReference() = hasIt;
 }
 
+namespace
+{
+// Constructs the global data above when this library is loaded. It is then constructed before,
+// and so destroyed after, any static object of a program or plugin library using class_loader,
+// such as the registration objects of a plugin library that stays mapped until exit.
+struct GlobalDataInitializer
+{
+  GlobalDataInitializer()
+  {
+    (void)getLoadedLibraryVectorMutex();
+    (void)getPluginBaseToFactoryMapMapMutex();
+    (void)getGlobalPluginBaseToFactoryMapMap();
+    (void)getMetaObjectGraveyard();
+    (void)getLoadedLibraryVector();
+    (void)getCurrentlyLoadingLibraryNameReference();
+    (void)getCurrentlyActiveClassLoaderReference();
+    (void)hasANonPurePluginLibraryBeenOpenedReference();
+    (void)console_bridge::getLogLevel();
+  }
+};
+
+const GlobalDataInitializer global_data_initializer;
+}  // namespace
+
 
 // MetaObject search/insert/removal/query
 
