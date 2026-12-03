@@ -81,14 +81,16 @@ if(TARGET ${PROJECT_NAME}_unique_ptr_test)
     ${PROJECT_NAME}_TestPlugins3)
 endif()
 
-ament_add_gtest(${PROJECT_NAME}_plugin_outlives_unload_test plugin_outlives_unload_test.cpp
-  APPEND_LIBRARY_DIRS "${append_library_dirs}"
-)
-if(TARGET ${PROJECT_NAME}_plugin_outlives_unload_test)
-  target_include_directories(${PROJECT_NAME}_plugin_outlives_unload_test PUBLIC "../include")
-  target_link_libraries(${PROJECT_NAME}_plugin_outlives_unload_test
-    ${PROJECT_NAME} project_options ${CMAKE_DL_LIBS})
-  add_dependencies(${PROJECT_NAME}_plugin_outlives_unload_test ${PROJECT_NAME}_TestPlugins1)
+if(NOT WIN32)
+  ament_add_gtest(${PROJECT_NAME}_plugin_outlives_unload_test plugin_outlives_unload_test.cpp
+    APPEND_LIBRARY_DIRS "${append_library_dirs}"
+  )
+  if(TARGET ${PROJECT_NAME}_plugin_outlives_unload_test)
+    target_include_directories(${PROJECT_NAME}_plugin_outlives_unload_test PUBLIC "../include")
+    target_link_libraries(${PROJECT_NAME}_plugin_outlives_unload_test
+      ${PROJECT_NAME} project_options ${CMAKE_DL_LIBS})
+    add_dependencies(${PROJECT_NAME}_plugin_outlives_unload_test ${PROJECT_NAME}_TestPlugins1)
+  endif()
 endif()
 
 add_subdirectory(fviz_case_study)

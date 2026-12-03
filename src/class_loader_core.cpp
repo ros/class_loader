@@ -151,6 +151,7 @@ struct GlobalDataInitializer
     (void)getCurrentlyLoadingLibraryNameReference();
     (void)getCurrentlyActiveClassLoaderReference();
     (void)hasANonPurePluginLibraryBeenOpenedReference();
+    (void)console_bridge::getLogLevel();
   }
 };
 
