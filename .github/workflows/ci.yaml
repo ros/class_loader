@@ -20,12 +20,14 @@ jobs:
             NAME: Address Sanitizer
           - TARGET_CMAKE_ARGS: -DENABLE_SANITIZER_THREAD=ON -DCMAKE_BUILD_TYPE=Debug
             NAME: Thread Sanitizer
+          - TARGET_CMAKE_ARGS: -DENABLE_SANITIZER_UNDEFINED_BEHAVIOR=ON -DCMAKE_BUILD_TYPE=Debug
+            NAME: Undefined Behavior Sanitizer
     env:
-      ROS_DISTRO: rolling
+      ROS_DISTRO: lyrical
     runs-on: ubuntu-latest
     name: ${{ matrix.env.NAME }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       # ThreadSanitizer fails with "incompatible memory layout" under the
       # runner kernel's default ASLR entropy (vm.mmap_rnd_bits=32). The
       # industrial_ci container shares the host kernel, so lower it here.
