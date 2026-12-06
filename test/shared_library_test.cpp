@@ -46,7 +46,7 @@ const std::string LIBRARY =  // NOLINT
   class_loader::systemLibraryFormat("class_loader_TestSharedLibrary");
 
 TEST(SharedLibraryTest, loadAndUnload) {
-  SharedLibrary library(LIBRARY);
+  SharedLibrary library(LIBRARY.c_str());
   const std::string path = library.get_library_path();
   EXPECT_NE(std::string::npos, path.find("class_loader_TestSharedLibrary")) << path;
 
@@ -57,16 +57,16 @@ TEST(SharedLibraryTest, loadAndUnload) {
 
 TEST(SharedLibraryTest, unloadOnDestruction) {
   {
-    SharedLibrary library(LIBRARY);
+    SharedLibrary library(LIBRARY.c_str());
   }
   // Loading again works after the destructor has unloaded the library.
-  SharedLibrary library(LIBRARY);
+  SharedLibrary library(LIBRARY.c_str());
   EXPECT_FALSE(library.get_library_path().empty());
 }
 
 TEST(SharedLibraryTest, nonexistentLibrary) {
   EXPECT_THROW(
-    SharedLibrary{class_loader::systemLibraryFormat("class_loader_nonexistent")},
+    SharedLibrary{class_loader::systemLibraryFormat("class_loader_nonexistent").c_str()},
     std::runtime_error);
 }
 

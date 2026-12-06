@@ -52,7 +52,7 @@ const std::string LIBRARY_2 = class_loader::systemLibraryFormat("class_loader_Te
 // maps, destroyed later, still need to delete the library's MetaObjects.
 void openLibrary1Externally()
 {
-  static const auto * library = new class_loader::impl::SharedLibrary(LIBRARY_1);
+  static const auto * library = new class_loader::impl::SharedLibrary(LIBRARY_1.c_str());
   (void)library;
   ASSERT_TRUE(class_loader::impl::hasANonPurePluginLibraryBeenOpened());
 }
