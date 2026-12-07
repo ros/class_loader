@@ -554,7 +554,7 @@ std::shared_ptr<SharedLibrary> openLoadedLibraryAgain(const std::string & librar
   if (itr == getLoadedLibraryVector().end()) {
     return nullptr;
   }
-  return std::make_shared<SharedLibrary>(itr->second->get_library_path());
+  return std::make_shared<SharedLibrary>(itr->second->get_library_path().c_str());
 }
 
 void closeLibraryHandle(std::shared_ptr<SharedLibrary> & handle)
