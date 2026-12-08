@@ -83,7 +83,7 @@ if(NOT WIN32)
   if(TARGET ${PROJECT_NAME}_plugin_outlives_unload_test)
     target_include_directories(${PROJECT_NAME}_plugin_outlives_unload_test PUBLIC "../include")
     target_link_libraries(${PROJECT_NAME}_plugin_outlives_unload_test
-      ${PROJECT_NAME} project_options ${CMAKE_DL_LIBS})
+      ${PROJECT_NAME} ${CMAKE_DL_LIBS})
     add_dependencies(${PROJECT_NAME}_plugin_outlives_unload_test ${PROJECT_NAME}_TestPlugins1)
   endif()
 endif()
