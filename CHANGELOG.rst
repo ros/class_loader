@@ -2,6 +2,13 @@
 Changelog for package class_loader
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.9.5 (2026-12-08)
+------------------
+
+* Construct global data when the library is loaded to prevent use-after-destruction at exit (`#257 <https://github.com/ros/class_loader/issues/257>`_) (`#260 <https://github.com/ros/class_loader/issues/260>`_)
+* Update CI to run against lyrical, instrument the library with sanitizers, and lower ASLR entropy for ThreadSanitizer (`#242 <https://github.com/ros/class_loader/issues/242>`_) (`#258 <https://github.com/ros/class_loader/issues/258>`_)
+* Contributors: Alejandro Hernández Cordero, Michael Carroll, Robin Van Cauwenbergh
+
 2.9.4 (2026-04-15)
 ------------------
 
