@@ -59,6 +59,26 @@
 #include "class_loader/register_macro.hpp"
 #include "class_loader/visibility_control.hpp"
 
+#define CLASS_LOADER_UNMANAGED_DEPRECATION \
+  "createUnmanagedInstance() is deprecated: nothing tells class_loader when the instance is " \
+  "destroyed, so its library stays loaded until the process exits. " \
+  "Use createUniqueInstance() or createInstance() instead."
+
+// Silence deprecation warnings around a deprecated call that is intentional, e.g. a deprecated
+// function forwarding to another one, or a test of the deprecated API.
+#if defined(__GNUC__) || defined(__clang__)
+# define CLASS_LOADER_SUPPRESS_DEPRECATION_BEGIN \
+  _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
+# define CLASS_LOADER_SUPPRESS_DEPRECATION_END _Pragma("GCC diagnostic pop")
+#elif defined(_MSC_VER)
+# define CLASS_LOADER_SUPPRESS_DEPRECATION_BEGIN \
+  __pragma(warning(push)) __pragma(warning(disable : 4996))
+# define CLASS_LOADER_SUPPRESS_DEPRECATION_END __pragma(warning(pop))
+#else
+# define CLASS_LOADER_SUPPRESS_DEPRECATION_BEGIN
+# define CLASS_LOADER_SUPPRESS_DEPRECATION_END
+#endif
+
 namespace class_loader
 {
 
@@ -180,10 +200,12 @@ public:
    * @param args Arguments for the constructor of the derived class (types defined
    * by InterfaceTraits of the Base class)
    * @return An unmanaged (i.e. not a shared_ptr) Base* to newly created plugin object.
+   * @deprecated Use createUniqueInstance() or createInstance().
    */
   template<class Base, class ... Args>
   requires InterfaceConstructible<Base, Args...>
-  [[nodiscard]] Base * createUnmanagedInstance(
+  [[nodiscard]] [[deprecated(CLASS_LOADER_UNMANAGED_DEPRECATION)]]
+  Base * createUnmanagedInstance(
     const std::string & derived_class_name, Args &&... args)
   {
     return createRawInstance<Base>(derived_class_name, false, std::forward<Args>(args)...);
