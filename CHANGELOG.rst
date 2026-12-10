@@ -2,8 +2,8 @@
 Changelog for package class_loader
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.1.0 (2026-12-09)
+------------------
 * Pass C strings to SharedLibrary in tests (`#259 <https://github.com/ros/class_loader/issues/259>`_)
   * Pass C strings to SharedLibrary in tests
   rcpputils is deprecating the std::string constructor of SharedLibrary.
